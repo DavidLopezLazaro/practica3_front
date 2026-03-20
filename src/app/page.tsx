@@ -1,66 +1,84 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Country } from "../types";
-import { getCountries } from "../lib/api/getCountries";
-import CountryCard from "../components/country/page";
-import styles from "./page.module.css";
 import "./page.css";
+import { useEffect, useState } from "react";
+import { Product } from "@/types";
+import { getAllProducts } from "@/lib/api/products";
+import ProductCard from "@/components/product/ProductCard";
+import ResultsCount from "@/components/ResultsCount";
 
-const REGIONS = ["all", "africa", "americas", "asia", "europe", "oceania"];
-
-export default function HomePage() {
-  const [countries, setCountries] = useState<Country[]>([]);
+const Home = () => {
   const [search, setSearch] = useState("");
-  const [region, setRegion] = useState("all");
+  const [inputName, setInputName] = useState("");
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [miError, setError] = useState("");
+
+  const borrarFiltros = () => {
+    setInputName("");
+    setSearch("");
+  };
 
   useEffect(() => {
-    setLoading(true);
-    getCountries(region)
-      .then((data) => setCountries(data))
-      .finally(() => setLoading(false));
-  }, [region]);
+    getAllProducts()
+      .then((res) => {
+        setProducts(res.data.products);
+        setError("");
+      })
+      .catch((e) => {
+        setError(`Error cargando los datos: ${e.message ?? e}`);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
 
-  const filtered = countries.filter((c) =>
-    c.name.common.toLowerCase().includes(search.toLowerCase())
+  const filteredProducts = products.filter((x) =>
+    x.title.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
-    <main>
-      <h1>Explorador de Países</h1>
+    <div className="mainContainer">
+      <h1 className="tituloPrincipal">Página de Productos</h1>
 
-      <div className="controls">
+      <form
+        className="buscador"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSearch(inputName);
+        }}
+      >
+        <label>Nombre:</label>
+
         <input
-          className={styles.input}
           type="text"
-          placeholder="Buscar por nombre..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          value={inputName}
+          onChange={(e) => setInputName(e.target.value)}
         />
 
-        <select
-          className={styles.select}
-          value={region}
-          onChange={(e) => setRegion(e.target.value)}
-        >
-          {REGIONS.map((r) => (
-            <option key={r} value={r}>
-              {r.charAt(0).toUpperCase() + r.slice(1)}
-            </option>
-          ))}
-        </select>
+        {search && (
+          <button type="button" onClick={borrarFiltros}>
+            Borrar filtros
+          </button>
+        )}
+
+        <ResultsCount count={filteredProducts.length} />
+      </form>
+
+      <div className="botones">
+        <button onClick={() => setSearch(inputName)}>Buscar</button>
       </div>
 
-      {loading ? (
-        <p>Cargando países...</p>
-      ) : (
-        <div className="grid">
-          {filtered.map((country) => (
-            <CountryCard key={country.cca3} country={country} />
-          ))}
-        </div>
-      )}
-    </main>
+      {loading && <h1>Loading...</h1>}
+      {miError && <h2>{miError}</h2>}
+
+      <div className="characterContainer">
+        {filteredProducts.map((e) => (
+          <ProductCard key={e.id} product={e} />
+        ))}
+      </div>
+    </div>
   );
-}
+};
+
+export default Home;

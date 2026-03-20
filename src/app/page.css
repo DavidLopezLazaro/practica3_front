@@ -1,15 +1,20 @@
-main {
-  padding: 2rem;
+.mainContainer {
+  padding: 20px;
 }
 
-.controls {
+.tituloPrincipal {
+  text-align: center;
+}
+
+.buscador {
   display: flex;
-  gap: 1rem;
-  margin-bottom: 2rem;
+  gap: 10px;
+  justify-content: center;
+  margin: 20px 0;
 }
 
-.grid {
+.characterContainer {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
 }

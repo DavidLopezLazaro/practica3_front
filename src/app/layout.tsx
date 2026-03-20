@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Countries App",
-  description: "Explorador de países del mundo",
+  title: "Productos",
+  description: "Explorador de productos",
 };
 
 export default function RootLayout({
